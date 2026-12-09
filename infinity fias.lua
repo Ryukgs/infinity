@@ -2795,7 +2795,7 @@ function Hitbox.baseBudget(myCharacter)
 	end
 	local weapon = myCharacter:GetAttribute("Weapon")
 	local reach = if (typeof(weapon) == "string" and weapon ~= "") then cfg.Weapon else cfg.Bare
-	return reach + (cfg.LagAllowance or 0)
+	return reach + (cfg.MaxLagAllowance or cfg.LagAllowance or 0)
 end
 
 function Hitbox.motionAllowance(root)
@@ -3967,7 +3967,7 @@ local function openMenu()
 	local root, rootScale = scaledRoot(gui, 1)
 	local noSelectionImage = frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, nil)
 
-	local window = frame({ Name = "Window", BackgroundTransparency = 1, Size = UDim2.fromOffset(MENU_SIZE.X, MENU_SIZE.Y) }, root)
+	local window = frame({ Name = "Window", BackgroundTransparency = 1, Visible = false, Size = UDim2.fromOffset(MENU_SIZE.X, MENU_SIZE.Y) }, root)
 
 	local glowParts = {}
 	for k, pad in { 4, 12, 24 } do
@@ -7305,6 +7305,7 @@ local function openMenu()
 	end)
 
 	-------------------------------------------------- Öffnen
+	window.Visible = true
 	if REDUCED then
 		mask.ClipsDescendants = false
 		bootLine.Visible = false
