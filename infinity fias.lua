@@ -213,7 +213,7 @@ local Settings = {
 	noShake = false, noHitFx = false,
 	playerList = false, radar = false, radarSize = 180, radarRange = 150,
 	selfGlow = false, selfColor = Color3.fromRGB(64, 190, 255),
-	hitbox = false, hitboxKey = nil, hitboxTeamCheck = false, hitboxSize = 25, hitboxScaling = false,
+	hitbox = false, hitboxKey = nil, hitboxTeamCheck = false, hitboxSize = 20, hitboxScaling = false,
 	hitboxSmart = false, hitboxVisuals = false, hitboxColor = Color3.fromRGB(255, 71, 71), hitboxAlpha = 0.7,
 }
 
@@ -2965,7 +2965,7 @@ function Hitbox.step()
 				local localLine = root.CFrame:VectorToObjectSpace(direction)
 				local lx, ly, lz = math.abs(localLine.X), math.abs(localLine.Y), math.abs(localLine.Z)
 				local m = math.max(lx, ly, lz)
-				half = math.min(m * math.max(0, distance - face), reachCap)
+				half = math.min(math.max(0, distance - face), reachCap)
 				half = math.floor(half * 4 + 0.5) / 4 -- 0.25 stud steps
 				local full = half * 2
 				local size = Vector3.new(full, full, full)
@@ -6528,7 +6528,7 @@ local function openMenu()
 				Hitbox.syncToggle = function(on)
 					hbToggle.set(on, true)
 				end
-				numberSlider(hb, "Hitbox Size", "hitboxSize", 1, 100, 1, 0)
+				numberSlider(hb, "Hitbox Size", "hitboxSize", 3, 20, 1, 0)
 				flag(hb, "Hitbox Team Check", "hitboxTeamCheck")
 				flag(hb, "Hitbox Smart Mode", "hitboxSmart")
 				flag(hb, "Hitbox Size Scaling", "hitboxScaling")
