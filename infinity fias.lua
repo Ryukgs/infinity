@@ -2924,12 +2924,6 @@ function Hitbox.step()
 				local lx, ly, lz = math.abs(localLine.X), math.abs(localLine.Y), math.abs(localLine.Z)
 				local m = math.max(lx, ly, lz)
 				half = math.min(m * math.max(0, distance - face), reachCap)
-				local e = Hitbox.entries[root]
-				if not skip and not swinging and e and e.half then
-					-- idle: hold the size so walking does not pulse the box. Every swing frame refits instead, because the face
-					-- has to stay just ahead of the hand while it travels; a face frozen at the start ends up behind it and misses.
-					half = e.half
-				end
 				half = math.floor(half * 4 + 0.5) / 4 -- 0.25 stud steps
 				local full = half * 2
 				local size = Vector3.new(full, full, full)
