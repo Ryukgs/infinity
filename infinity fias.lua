@@ -279,9 +279,14 @@ end
 function Display.setCustomFov(on)
 	local cam = workspace.CurrentCamera
 	if on then
-		originals.fov = if cam then cam.FieldOfView else 70
-	elseif originals.fov and cam and cam.CameraType == Enum.CameraType.Custom then
-		cam.FieldOfView = originals.fov
+		if originals.fov == nil then
+			originals.fov = if cam then cam.FieldOfView else 70
+		end
+	elseif originals.fov ~= nil then
+		if cam and cam.CameraType == Enum.CameraType.Custom then
+			cam.FieldOfView = originals.fov
+		end
+		originals.fov = nil
 	end
 	Settings.customFov = on
 	Display.refreshBinding()
@@ -347,8 +352,12 @@ local function findFpsCap()
 	pcall(function()
 		env = getgenv()
 	end)
+	local fenv = nil
+	pcall(function()
+		fenv = getfenv and getfenv(1)
+	end)
 	for _, name in { "setfpscap", "set_fps_cap", "setfps", "SetFpsCap" } do
-		local fn = (env and env[name]) or (getfenv and getfenv(0)[name])
+		local fn = (env and env[name]) or (fenv and fenv[name])
 		if typeof(fn) == "function" then
 			return fn
 		end
@@ -544,7 +553,6 @@ function Display.restoreAll()
 	Settings.cameraSens = false
 	Display.applySensitivity()
 	Display.setUnlockFps(false)
-	Display.setLowGraphics(false)
 end
 onUnload(Display.restoreAll)
 
