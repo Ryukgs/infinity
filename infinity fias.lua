@@ -2961,7 +2961,7 @@ function Hitbox.step()
 				-- the frame of the swing. h = m * (distance - face) puts it at 'face' along the line, where m is the largest
 				-- axis component of the line. Size is in the ROOT's local frame, so the components have to be taken there:
 				-- with world components a yawed victim gets a box that is too big and the face slips behind the hand again.
-				local face = Hitbox.faceTarget(myRoot, direction)
+				local face = Hitbox.FACE_FLOOR + Hitbox.FACE_MARGIN
 				local localLine = root.CFrame:VectorToObjectSpace(direction)
 				local lx, ly, lz = math.abs(localLine.X), math.abs(localLine.Y), math.abs(localLine.Z)
 				local m = math.max(lx, ly, lz)
