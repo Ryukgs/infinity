@@ -6532,12 +6532,15 @@ local function openMenu()
 				flag(hb, "Hitbox Team Check", "hitboxTeamCheck")
 				flag(hb, "Hitbox Smart Mode", "hitboxSmart")
 				flag(hb, "Hitbox Size Scaling", "hitboxScaling")
-				local hbAlpha
+				local hbAlpha, hbColor
 				flag(hb, "Show Hitbox Visuals", "hitboxVisuals", function(on)
 					hbAlpha.setEnabled(on)
+					hbColor.setEnabled(on)
 				end)
 				hbAlpha = numberSlider(hb, "Hitbox Transparency", "hitboxAlpha", 0, 0.95, 0.05, 2)
+				hbColor = colorPicker(hb, "Hitbox Color", "hitboxColor", nil)
 				hbAlpha.setEnabled(false, true)
+				hbColor.setEnabled(false, true)
 
 			end
 			end)
