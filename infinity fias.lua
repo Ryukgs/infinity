@@ -213,7 +213,7 @@ local Settings = {
 	noShake = false, noHitFx = false,
 	playerList = false, radar = false, radarSize = 180, radarRange = 150,
 	selfGlow = false, selfColor = Color3.fromRGB(64, 190, 255),
-	hitbox = false, hitboxKey = nil, hitboxTeamCheck = false, hitboxSize = 20, hitboxScaling = false,
+	hitbox = false, hitboxKey = nil, hitboxTeamCheck = false, hitboxSize = 25, hitboxScaling = false,
 	hitboxSmart = false, hitboxVisuals = false, hitboxColor = Color3.fromRGB(255, 71, 71), hitboxAlpha = 0.7,
 }
 
