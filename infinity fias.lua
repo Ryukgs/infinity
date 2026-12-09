@@ -219,28 +219,7 @@ local Settings = {
 
 -- Entries of the "Active Features" overlay, in display order
 local FEATURE_NAMES = {
-	{ "smoothScrolling", "Smooth Scrolling" },
-	{ "customFov", "Custom FOV" },
-	{ "cameraSens", "Camera Sensitivity" },
-	{ "stretchRes", "Stretch Res" },
-	{ "unlockFps", "Unlock FPS" },
-	{ "lowGraphics", "Low Graphics" },
-	{ "espPlayers", "Player ESP" },
-	{ "espBosses", "Boss ESP" },
-	{ "hitNumbers", "Hit Numbers" },
 	{ "hitbox", "Hitbox" },
-	{ "fullbright", "Fullbright" },
-	{ "customTime", "Custom Time" },
-	{ "noShake", "No Camera Shake" },
-	{ "noHitFx", "No Hit Effects" },
-	{ "playerList", "Player List" },
-	{ "radar", "Radar" },
-	{ "selfGlow", "Self Glow" },
-	{ "customSkin", "Custom Skin" },
-	{ "rainbowSkin", "Rainbow Skin" },
-	{ "headless", "Headless" },
-	{ "korblox", "Korblox Right Leg" },
-	{ "perfStats", "Performance Stats" },
 }
 
 local Hud -- built in buildHud(); Settings changes call Hud.refresh()
@@ -1541,6 +1520,69 @@ local function buildHud()
 	api.relayout()
 	api.refresh()
 	Hud = api
+end
+
+-- Top-right notification stack (shown when a feature is toggled)
+local notifyStack
+local notifyOrder = 0
+local function buildNotifier()
+	local gui = makeGui("InfinityNotify", Enum.ScreenInsets.CoreUISafeInsets, 1003)
+	local root = frame({ Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
+	local scale = new("UIScale", {}, root)
+	notifyStack = frame({
+		Name = "Stack",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -16, 0, 16),
+		Size = UDim2.fromOffset(280, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}, root)
+	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right }, notifyStack)
+	local function rescale()
+		local view = camera.ViewportSize
+		if view.X < 1 or view.Y < 1 then
+			view = Vector2.new(1920, 1080)
+		end
+		local s = math.clamp(math.min(view.X / 1920, view.Y / 1080), 0.8, 1.5)
+		scale.Scale = s
+		root.Size = UDim2.fromScale(1 / s, 1 / s)
+	end
+	connectTracked(camera:GetPropertyChangedSignal("ViewportSize"), rescale)
+	rescale()
+end
+
+local function Notify(name, on)
+	if not notifyStack then
+		return
+	end
+	notifyOrder += 1
+	local accent = if on then Color3.fromRGB(90, 230, 120) else Color3.fromRGB(255, 71, 71)
+	local card = frame({
+		BackgroundColor3 = Color3.fromRGB(11, 11, 11),
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(0, 34),
+		AutomaticSize = Enum.AutomaticSize.X,
+		LayoutOrder = notifyOrder,
+	}, notifyStack)
+	new("UICorner", { CornerRadius = UDim.new(0, 8) }, card)
+	new("UIStroke", { Color = accent, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, card)
+	label({
+		Size = UDim2.fromOffset(0, 34),
+		AutomaticSize = Enum.AutomaticSize.X,
+		FontFace = MONO_FONT,
+		TextSize = 13,
+		Text = string.upper(name) .. "   " .. (if on then "ON" else "OFF"),
+		TextColor3 = accent,
+	}, card)
+	tween(card, "fast", { BackgroundTransparency = 0.1 })
+	task.delay(2.2, function()
+		if card.Parent then
+			tween(card, "exit", { BackgroundTransparency = 1 })
+			task.wait(0.35)
+			card:Destroy()
+		end
+	end)
 end
 
 ---------------------------------------------------------------- Visuals engine (screen overlay + lighting, nothing replicates)
@@ -4386,6 +4428,19 @@ local function openMenu()
 	Hitbox.blocked = function()
 		return keyCapture.active
 	end
+	local featureHotkeys = {}
+	connectTracked(UserInputService.InputBegan, function(input, gameProcessed)
+		if gameProcessed or keyCapture.active then
+			return
+		end
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return
+		end
+		local fn = featureHotkeys[input.KeyCode]
+		if fn then
+			fn()
+		end
+	end)
 	local menuKeyValue
 	local function keyDisplayName(key)
 		return (key.Name:gsub("(%l)(%u)", "%1 %2"))
@@ -4610,7 +4665,7 @@ local function openMenu()
 		local function toggleRow(parent, text, onChange)
 			local row, api = makeRow(parent, 36)
 			label({
-				Size = UDim2.new(1, -170, 1, 0),
+				Size = UDim2.new(1, -210, 1, 0),
 				FontFace = UI_FONT,
 				TextSize = 16,
 				Text = text,
@@ -4618,8 +4673,8 @@ local function openMenu()
 			}, row)
 			local note = label({
 				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -60, 0.5, 0),
-				Size = UDim2.fromOffset(110, 16),
+				Position = UDim2.new(1, -100, 0.5, 0),
+				Size = UDim2.fromOffset(90, 16),
 				FontFace = MONO_FONT,
 				TextSize = 12,
 				Text = "",
@@ -4666,7 +4721,7 @@ local function openMenu()
 				note.Text = if ok then "" else (reason or "UNSUPPORTED")
 				api.setEnabled(ok, true)
 			end
-			button.Activated:Connect(function()
+			local function activate()
 				if not api.enabled or not api.supported then
 					return
 				end
@@ -4682,12 +4737,86 @@ local function openMenu()
 					return
 				end
 				api.set(want)
-			end)
+				Notify(text, want)
+			end
+			button.Activated:Connect(activate)
 			button.MouseEnter:Connect(function()
 				push(hoverS, 1)
 			end)
 			button.MouseLeave:Connect(function()
 				push(hoverS, 0)
+			end)
+			-- Per-feature hotkey: click, press a key to toggle this feature; Escape clears
+			local keyBtn = new("TextButton", {
+				Name = "Hotkey",
+				Text = "+",
+				AutoButtonColor = false,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -56, 0.5, 0),
+				Size = UDim2.fromOffset(40, 22),
+				BackgroundColor3 = PANEL,
+				BorderSizePixel = 0,
+				FontFace = MONO_FONT,
+				TextSize = 12,
+				TextColor3 = GRAY,
+				SelectionImageObject = noSelectionImage,
+			}, row)
+			new("UICorner", { CornerRadius = UDim.new(0, 6) }, keyBtn)
+			local keyBtnStroke = new("UIStroke", { Color = WHITE, Transparency = 0.84, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, keyBtn)
+			local boundKey = nil
+			local keyListener = nil
+			local function paintKeyBtn()
+				keyBtn.Text = if boundKey then boundKey.Name else "+"
+				keyBtn.TextColor3 = if boundKey then WHITE else GRAY
+			end
+			local function stopCapture()
+				keyCapture.active = false
+				keyCapture.cancel = nil
+				if keyListener then
+					keyListener:Disconnect()
+					keyListener = nil
+				end
+				keyBtnStroke.Transparency = 0.84
+				paintKeyBtn()
+			end
+			local function bindKey(key)
+				if boundKey then
+					featureHotkeys[boundKey] = nil
+				end
+				boundKey = key
+				if key then
+					featureHotkeys[key] = activate
+				end
+				paintKeyBtn()
+			end
+			keyBtn.Activated:Connect(function()
+				if keyCapture.cancel then
+					keyCapture.cancel()
+				end
+				keyCapture.active = true
+				keyCapture.cancel = stopCapture
+				keyBtn.Text = "..."
+				keyBtn.TextColor3 = WHITE
+				keyBtnStroke.Transparency = 0.3
+				keyListener = track(UserInputService.InputBegan:Connect(function(input)
+					local kind = input.UserInputType
+					if kind == Enum.UserInputType.Keyboard then
+						local key = input.KeyCode
+						if key == Enum.KeyCode.Escape then
+							bindKey(nil)
+							stopCapture()
+						elseif key ~= Enum.KeyCode.Unknown then
+							if key == Settings.menuKey or key == Settings.panicKey then
+								keyBtn.Text = "USED"
+								return
+							end
+							bindKey(key)
+							stopCapture()
+						end
+					elseif kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+						stopCapture()
+					end
+				end))
 			end)
 			settingControls.toggles[text] = { api = api, onChange = onChange }
 			return api
@@ -7259,6 +7388,7 @@ end
 local started, startError = pcall(function()
 	runLoadingScreen()
 	buildHud()
+	buildNotifier()
 	local builtVisuals, visualsError = pcall(Visuals.build)
 	if not builtVisuals then
 		reportError("Visuals", visualsError)
