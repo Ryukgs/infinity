@@ -2751,7 +2751,8 @@ function Hitbox.baseBudget(myCharacter)
 	if not cfg then
 		return nil
 	end
-	local reach = if myCharacter:FindFirstChild("Weapon") or myCharacter:FindFirstChild("WeaponLeft") then cfg.Weapon else cfg.Bare
+	local weapon = myCharacter:GetAttribute("Weapon")
+	local reach = if (typeof(weapon) == "string" and weapon ~= "") then cfg.Weapon else cfg.Bare
 	return reach + (cfg.LagAllowance or 0)
 end
 
@@ -6393,6 +6394,27 @@ local function openMenu()
 				}, mScroll)
 				new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 14) }, mScroll)
 				smoothRegister(mScroll)
+
+				local hb = section("Hitbox", mScroll)
+				local hbToggle = flag(hb, "Hitbox", "hitbox", function(on)
+					if not on then
+						Hitbox.clear()
+					end
+					Hitbox.paintStatus()
+				end)
+				Hitbox.syncToggle = function(on)
+					hbToggle.set(on, true)
+				end
+				numberSlider(hb, "Hitbox Size", "hitboxSize", 1, 100, 1, 0)
+				flag(hb, "Hitbox Team Check", "hitboxTeamCheck")
+				flag(hb, "Hitbox Smart Mode", "hitboxSmart")
+				flag(hb, "Hitbox Size Scaling", "hitboxScaling")
+				local hbAlpha
+				flag(hb, "Show Hitbox Visuals", "hitboxVisuals", function(on)
+					hbAlpha.setEnabled(on)
+				end)
+				hbAlpha = numberSlider(hb, "Hitbox Transparency", "hitboxAlpha", 0, 0.95, 0.05, 2)
+				hbAlpha.setEnabled(false, true)
 
 			end
 			end)
