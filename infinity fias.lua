@@ -6518,30 +6518,6 @@ local function openMenu()
 				new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 14) }, mScroll)
 				smoothRegister(mScroll)
 
-				local hb = section("Hitbox", mScroll)
-				local hbToggle = flag(hb, "Hitbox", "hitbox", function(on)
-					if not on then
-						Hitbox.clear()
-					end
-					Hitbox.paintStatus()
-				end)
-				Hitbox.syncToggle = function(on)
-					hbToggle.set(on, true)
-				end
-				numberSlider(hb, "Hitbox Size", "hitboxSize", 3, 20, 1, 0)
-				flag(hb, "Hitbox Team Check", "hitboxTeamCheck")
-				flag(hb, "Hitbox Smart Mode", "hitboxSmart")
-				flag(hb, "Hitbox Size Scaling", "hitboxScaling")
-				local hbAlpha, hbColor
-				flag(hb, "Show Hitbox Visuals", "hitboxVisuals", function(on)
-					hbAlpha.setEnabled(on)
-					hbColor.setEnabled(on)
-				end)
-				hbAlpha = numberSlider(hb, "Hitbox Transparency", "hitboxAlpha", 0, 0.95, 0.05, 2)
-				hbColor = colorPicker(hb, "Hitbox Color", "hitboxColor", nil)
-				hbAlpha.setEnabled(false, true)
-				hbColor.setEnabled(false, true)
-
 			end
 			end)
 			if not builtMain then
